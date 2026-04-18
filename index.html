@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>STRATA</title>
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="STRATA — rebuild your body, layer by layer.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="splash-open">
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-card">
+      <img id="splashLogo" src="./logo-full.png" alt="STRATA logo" class="splash-logo">
+      <div class="splash-title">STRATA</div>
+      <p class="splash-tag">Rebuild your body. Layer by layer.</p>
+      <div class="splash-progress"><div></div></div>
+      <button id="startAppBtn" class="btn btn-primary splash-start" type="button" disabled>Loading…</button>
+      <div id="splashHint" class="micro">Waiting for the logo and animation to finish.</div>
+    </div>
+  </div>
+
+  <div id="onboardModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2>Welcome to STRATA</h2>
+          <p class="muted">A few details make the rankings, comparisons, and recommendations smarter.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Age</span>
+          <input id="obAge" class="input" type="number" min="13" max="100" placeholder="25">
+        </label>
+        <label class="field">
+          <span>Units</span>
+          <select id="obUnit" class="input">
+            <option value="kg">kg</option>
+            <option value="lb">lb</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Bodyweight</span>
+          <input id="obBodyweight" class="input" type="number" min="1" step="0.1" placeholder="95">
+        </label>
+        <label class="field">
+          <span>Experience</span>
+          <select id="obExperience" class="input">
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Equipment</span>
+          <select id="obEquipment" class="input">
+            <option>Full Gym</option>
+            <option>Free Weights</option>
+            <option>Machines</option>
+            <option>Bodyweight</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Goal</span>
+          <select id="obGoal" class="input">
+            <option>Strength</option>
+            <option>Size</option>
+            <option>Balance</option>
+            <option>Consistency</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Weekly sessions target</span>
+          <input id="obTarget" class="input" type="number" min="1" max="14" step="1" value="4">
+        </label>
+        <label class="field">
+          <span>Motivation style</span>
+          <select id="obArchetype" class="input">
+            <option>Stats</option>
+            <option>Quests</option>
+            <option>Rewards</option>
+            <option>Challenge</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="sticky-actions">
+        <button id="obSaveBtn" class="btn btn-primary" type="button">Start app</button>
+        <button id="obSkipBtn" class="btn btn-secondary" type="button">Use defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden-before-start">
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-left">
+            <div class="logo-box"><img src="./logo-full.png" alt="STRATA"></div>
+            <div>
+              <h1>STRATA</h1>
+              <p>V7 Premium — polished UI, deeper library, better comparisons.</p>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="pill">⚔️ Rank <strong id="topRank">—</strong></div>
+            <div class="pill">⭐ Level <strong id="topLevel">1</strong></div>
+            <div class="pill">🔥 Streak <strong id="topStreak">0</strong></div>
+            <div class="pill">⚖️ <strong id="topUnit">kg</strong></div>
+          </div>
+        </div>
+      </header>
+
+      <section id="screen-home" class="screen active">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>Muscle Rank</h2>
+              <p class="muted">Performance-led ranking with visible confidence and balance.</p>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch bronze"></span>Bronze</span>
+                <span class="legend-item"><span class="swatch silver"></span>Silver</span>
+                <span class="legend-item"><span class="swatch gold"></span>Gold</span>
+                <span class="legend-item"><span class="swatch platinum"></span>Platinum</span>
+                <span class="legend-item"><span class="swatch diamond"></span>Diamond</span>
+                <span class="legend-item"><span class="swatch mythic"></span>Mythic</span>
+              </div>
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card">
+            <div class="row space">
+              <div>
+                <h3>Body map</h3>
+                <p class="muted small">Tap a region for score drivers and confidence.</p>
+              </div>
+              <div class="seg">
+                <button class="seg-btn active" data-view="front">Front</button>
+                <button class="seg-btn" data-view="back">Back</button>
+              </div>
+            </div>
+            <div class="body-grid">
+              <div class="svg-card" id="frontWrap">
+                <div class="svg-label">Front</div>
+                <svg viewBox="0 0 320 520" aria-label="Front body model">
+                  <ellipse cx="160" cy="54" rx="34" ry="38" fill="#0b1227" stroke="#32436e"/>
+                  <path d="M143 88 Q160 80 177 88 L180 106 Q160 114 140 106 Z" fill="#0b1227" stroke="#32436e"/>
+                  <path id="m-shoulders-front" class="muscle" d="M84 126 Q104 96 132 108 L128 150 Q106 164 84 146 Z M236 126 Q216 96 188 108 L192 150 Q214 164 236 146 Z"/>
+                  <path id="m-chest" class="muscle" d="M128 118 Q160 102 192 118 L202 178 Q160 200 118 178 Z"/>
+                  <path id="m-arms-front" class="muscle" d="M88 148 Q110 156 120 174 L114 246 Q95 276 76 248 L72 176 Z M232 148 Q210 156 200 174 L206 246 Q225 276 244 248 L248 176 Z"/>
+                  <path id="m-core" class="muscle" d="M132 182 Q160 198 188 182 L196 308 Q160 330 124 308 Z"/>
+                  <path id="m-quads" class="muscle" d="M128 312 Q146 320 154 322 L148 450 Q126 466 112 438 L110 344 Z M192 312 Q174 320 166 322 L172 450 Q194 466 208 438 L210 344 Z"/>
+                  <path id="m-calves-front" class="muscle" d="M116 438 Q128 462 132 500 L114 500 Q102 474 104 448 Z M204 438 Q192 462 188 500 L206 500 Q218 474 216 448 Z"/>
+                </svg>
+              </div>
+              <div class="svg-card" id="backWrap" style="display:none">
+                <div class="svg-label">Back</div>
+                <svg viewBox="0 0 320 520" aria-label="Back body model">
+                  <ellipse cx="160" cy="54" rx="34" ry="38" fill="#0b1227" stroke="#32436e"/>
+                  <path d="M143 88 Q160 80 177 88 L180 106 Q160 114 140 106 Z" fill="#0b1227" stroke="#32436e"/>
+                  <path id="m-shoulders-back" class="muscle" d="M84 126 Q104 96 132 108 L128 150 Q106 164 84 146 Z M236 126 Q216 96 188 108 L192 150 Q214 164 236 146 Z"/>
+                  <path id="m-back-width" class="muscle" d="M126 110 Q160 96 194 110 L218 204 Q160 226 102 204 Z"/>
+                  <path id="m-back-thickness" class="muscle" d="M136 152 Q160 142 184 152 L192 266 Q160 282 128 266 Z"/>
+                  <path id="m-arms-back" class="muscle" d="M88 148 Q110 156 120 174 L114 246 Q95 276 76 248 L72 176 Z M232 148 Q210 156 200 174 L206 246 Q225 276 244 248 L248 176 Z"/>
+                  <path id="m-glutes" class="muscle" d="M130 274 Q160 262 190 274 L198 338 Q160 356 122 338 Z"/>
+                  <path id="m-hamstrings" class="muscle" d="M124 338 Q142 348 148 354 L140 456 Q118 470 106 444 L104 364 Z M196 338 Q178 348 172 354 L180 456 Q202 470 214 444 L216 364 Z"/>
+                  <path id="m-calves-back" class="muscle" d="M110 446 Q124 468 128 500 L112 500 Q100 478 100 454 Z M210 446 Q196 468 192 500 L208 500 Q220 478 220 454 Z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h3 id="detailTitle">Overall board</h3>
+                <p class="muted small" id="detailSub">Choose a region to inspect its score drivers.</p>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div id="detailBody"></div>
+            <div class="divider"></div>
+            <div id="rankGrid" class="rank-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-log" class="screen">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>Quick log</h2>
+              <p class="muted">Grouped exercise library, faster logging, and template support.</p>
+            </div>
+            <div class="hero-stats" id="logStats"></div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card">
+            <div class="form-grid">
+              <label class="field"><span>Template</span><select id="templateSelect" class="input"></select></label>
+              <label class="field"><span>Exercise</span><select id="exerciseSelect" class="input"></select></label>
+            </div>
+            <div class="muted small mt8" id="exerciseHelp">Choose an exercise.</div>
+            <div class="three-grid mt12">
+              <label class="field"><span>Load</span><input id="loadInput" class="input" type="number" min="0" step="0.5" placeholder="Load"></label>
+              <label class="field"><span>Unit</span><input id="unitInput" class="input" disabled></label>
+              <label class="field"><span>Reps / sec</span><input id="repsInput" class="input" type="number" min="0" step="1" placeholder="10"></label>
+            </div>
+            <div class="form-grid mt12">
+              <label class="field"><span>Sets</span><input id="setsInput" class="input" type="number" min="1" step="1" value="3"></label>
+              <label class="field"><span>RIR (optional)</span><input id="rirInput" class="input" type="number" min="0" max="10" step="1" placeholder="2"></label>
+            </div>
+            <div class="form-grid mt12">
+              <label class="field"><span>Date</span><input id="dateInput" class="input" type="date"></label>
+              <label class="field"><span>Notes</span><input id="noteInput" class="input" placeholder="Optional note"></label>
+            </div>
+            <div class="btn-row mt12">
+              <button class="btn btn-primary" id="addDraftBtn" type="button">Add to draft</button>
+              <button class="btn btn-secondary" id="saveSessionBtn" type="button">Save draft session</button>
+              <button class="btn btn-secondary" id="loadTemplateBtn" type="button">Load template</button>
+              <button class="btn btn-danger" id="clearDraftBtn" type="button">Clear draft</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Draft session</h3>
+            <div id="draftList"></div>
+            <div class="divider"></div>
+            <h3>Saved sessions</h3>
+            <div id="sessionList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-tasks" class="screen">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>Daily Challenges</h2>
+              <p class="muted">Small, smart, and locked until the app has enough evidence.</p>
+            </div>
+            <div class="hero-stats" id="taskStats"></div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card"><div id="taskList"></div></div>
+          <div class="card">
+            <h3>Weak-region guidance</h3>
+            <div id="weakBars" class="bars"></div>
+            <div class="divider"></div>
+            <h3>Badges</h3>
+            <div id="badgeRow" class="badge-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-recommend" class="screen">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>Recommend Workout</h2>
+              <p class="muted">Targets weak muscles while considering your equipment and recent training.</p>
+            </div>
+            <div class="hero-stats" id="recStats"></div>
+          </div>
+        </div>
+        <div class="main-grid">
+          <div class="card"><h3>Recommended session</h3><div id="recList"></div></div>
+          <div class="card"><h3>Why this was picked</h3><div id="recExplain"></div></div>
+        </div>
+      </section>
+
+      <section id="screen-comparable" class="screen">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>Comparable PBs</h2>
+              <p class="muted">Your best logs compared against relative standards by lift type and bodyweight.</p>
+            </div>
+            <div class="hero-stats" id="compareStats"></div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card">
+            <div class="form-grid">
+              <label class="field"><span>Filter by body part</span><select id="compareGroupFilter" class="input"><option value="all">All</option></select></label>
+              <label class="field"><span>Sort by</span><select id="compareSort" class="input"><option value="ratio">Ratio</option><option value="name">Name</option></select></label>
+            </div>
+            <div class="divider"></div>
+            <div id="compareList" class="compare-list"></div>
+          </div>
+          <div class="card">
+            <h3>How it works</h3>
+            <div class="item"><strong>Estimated PB</strong><div class="muted small mt8">Uses your best logged set for each exercise.</div></div>
+            <div class="item mt10"><strong>Bodyweight ratio</strong><div class="muted small mt8">Uses relative performance, not just raw weight.</div></div>
+            <div class="item mt10"><strong>Comparable tier</strong><div class="muted small mt8">Each exercise gets a broad tier based on the lift category.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-history" class="screen">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>History & analytics</h2>
+              <p class="muted">PRs, weekly distribution, bodyweight, and activity history.</p>
+            </div>
+            <div class="hero-stats" id="historyStats"></div>
+          </div>
+        </div>
+        <div class="main-grid">
+          <div class="card">
+            <h3>Weekly muscle distribution</h3>
+            <div id="distBars" class="bars"></div>
+            <div class="divider"></div>
+            <h3>Activity calendar</h3>
+            <div id="calendar" class="calendar"></div>
+            <div class="divider"></div>
+            <h3>Recent PRs</h3>
+            <div id="prList"></div>
+          </div>
+          <div class="card">
+            <h3>Recent history</h3>
+            <div id="historyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-profile" class="screen">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <h2>Profile & setup</h2>
+              <p class="muted">Edit setup any time. Local-first by default.</p>
+            </div>
+            <div class="hero-stats" id="profileStats"></div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card">
+            <div class="form-grid">
+              <label class="field"><span>Age</span><input id="ageInput" class="input" type="number" min="13" max="100"></label>
+              <label class="field"><span>Units</span><select id="unitsSelect" class="input"><option value="kg">kg</option><option value="lb">lb</option></select></label>
+              <label class="field"><span>Bodyweight</span><input id="bodyweightInput" class="input" type="number" min="1" step="0.1"></label>
+              <label class="field"><span>Experience</span><select id="experienceSelect" class="input"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+              <label class="field"><span>Equipment</span><select id="equipSelect" class="input"><option>Full Gym</option><option>Free Weights</option><option>Machines</option><option>Bodyweight</option></select></label>
+              <label class="field"><span>Goal</span><select id="goalSelect" class="input"><option>Strength</option><option>Size</option><option>Balance</option><option>Consistency</option></select></label>
+              <label class="field"><span>Weekly sessions target</span><input id="targetInput" class="input" type="number" min="1" max="14" step="1"></label>
+              <label class="field"><span>Motivation style</span><select id="archSelect" class="input"><option>Stats</option><option>Quests</option><option>Rewards</option><option>Challenge</option></select></label>
+            </div>
+            <div class="btn-row mt12">
+              <button class="btn btn-primary" id="saveProfileBtn" type="button">Save profile</button>
+              <button class="btn btn-secondary" id="openOnboardBtn" type="button">Open setup sheet</button>
+              <button class="btn btn-secondary" id="exportBtn" type="button">Export backup</button>
+              <button class="btn btn-secondary" id="importBtn" type="button">Import backup</button>
+              <button class="btn btn-danger" id="resetBtn" type="button">Reset app</button>
+            </div>
+            <input id="importFile" type="file" accept="application/json" style="display:none">
+          </div>
+          <div class="card">
+            <h3>V7 Premium highlights</h3>
+            <div class="item"><strong>Split codebase</strong><div class="muted small mt8">HTML, CSS, and JS are separated now, so it is easier to maintain and expand.</div></div>
+            <div class="item mt10"><strong>Premium polish</strong><div class="muted small mt8">Cleaner layout, stronger cards, better icon treatment, and smoother splash flow.</div></div>
+            <div class="item mt10"><strong>Bigger data layer</strong><div class="muted small mt8">A much larger grouped exercise library and better comparison handling.</div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-screen="home"><span>🧬</span><span>Rank</span></button>
+      <button class="nav-btn" data-screen="log"><span>📝</span><span>Log</span></button>
+      <button class="nav-btn" data-screen="tasks"><span>🎯</span><span>Tasks</span></button>
+      <button class="nav-btn" data-screen="recommend"><span>🧠</span><span>Recommend</span></button>
+      <button class="nav-btn" data-screen="comparable"><span>📊</span><span>Compare</span></button>
+      <button class="nav-btn" data-screen="history"><span>📈</span><span>History</span></button>
+      <button class="nav-btn" data-screen="profile"><span>⚙️</span><span>Profile</span></button>
+    </div>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
